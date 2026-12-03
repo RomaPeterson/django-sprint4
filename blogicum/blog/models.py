@@ -42,8 +42,9 @@ class Location(PublishedModel):
 class PostQuerySet(models.QuerySet):
     def published(self):
         return self.filter(
+            models.Q(category__isnull=True)
+            | models.Q(category__is_published=True),
             is_published=True,
-            category__is_published=True,
             pub_date__lte=timezone.now(),
         )
 
@@ -62,7 +63,8 @@ class Post(PublishedModel):
     )
     category = models.ForeignKey(
         Category,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name='posts',
         verbose_name='Категория',
     )

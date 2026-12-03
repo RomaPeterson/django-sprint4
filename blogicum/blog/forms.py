@@ -5,9 +5,17 @@ from .models import Comment, Post
 
 
 class PostForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk is not None and self.instance.category_id is None:
+            self.fields['category'].required = False
+
     class Meta:
         model = Post
-        fields = ('title', 'text', 'pub_date', 'category', 'location', 'image')
+        fields = (
+            'title', 'text', 'pub_date', 'category', 'location', 'image',
+            'is_published',
+        )
         widgets = {
             'pub_date': forms.DateTimeInput(
                 format='%Y-%m-%dT%H:%M', attrs={'type': 'datetime-local'}

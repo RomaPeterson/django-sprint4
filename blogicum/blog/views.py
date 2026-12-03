@@ -9,13 +9,16 @@ from .forms import CommentForm, PostForm, ProfileForm
 from .models import Category, Comment, Post
 
 
+POSTS_PER_PAGE = 10
+
+
 def paginate_posts(request, posts):
     posts = (
         posts.select_related('author', 'category', 'location')
         .annotate(comment_count=Count('comments'))
         .order_by('-pub_date', '-pk')
     )
-    return Paginator(posts, 10).get_page(request.GET.get('page'))
+    return Paginator(posts, POSTS_PER_PAGE).get_page(request.GET.get('page'))
 
 
 def visible_post(request, post_id):
@@ -94,6 +97,7 @@ def create_post(request):
     return render(request, 'blog/create.html', {'form': form})
 
 
+@login_required
 @require_http_methods(['GET', 'HEAD', 'POST'])
 def edit_post(request, post_id):
     post = get_object_or_404(Post, pk=post_id)
